@@ -1,4 +1,4 @@
-# RhpcBLASctl::blas_set_num_threads(10)
+RhpcBLASctl::blas_set_num_threads(25)
 
 # =============================================================================
 # ~/.Rprofile — Configuration système

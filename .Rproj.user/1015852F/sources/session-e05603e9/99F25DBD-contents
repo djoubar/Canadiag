@@ -1,3 +1,0 @@
-tbl_summary(data = data, by = resultat_candida_def, include=c(adm_transfu, hc_transfu)) |> 
-  add_p() |> 
-  add_q()

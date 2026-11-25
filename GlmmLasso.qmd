@@ -1,0 +1,108 @@
+---
+title: "GLMM-Lasso : variables sélectionnées selon λ"
+date: today
+lang: fr
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    code-fold: true
+    code-summary: "Afficher le code"
+    embed-resources: true
+    df-print: kable
+execute:
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: lambda_1
+
+lambda_fix <- 1
+source("scripts / models / mids / penalisation / glmm_lasso.R")
+```
+
+```{r}
+#| label: lambda_5
+
+lambda_fix <- 5
+source("scripts / models / mids / penalisation / glmm_lasso.R")
+```
+
+```{r}
+#| label: lambda_10
+
+lambda_fix <- 10
+source("scripts / models / mids / penalisation / glmm_lasso.R")
+```
+
+```{r}
+#| label: lambda_20
+
+lambda_fix <- 20
+source("scripts / models / mids / penalisation / glmm_lasso.R")
+```
+
+```{r}
+#| label: lambda_30
+
+lambda_fix <- 30
+source("scripts / models / mids / penalisation / glmm_lasso.R")
+
+```
+
+```{r}
+#| label: lambda_50
+
+lambda_fix <- 50
+source("scripts / models / mids / penalisation / glmm_lasso.R")
+
+```
+
+```{r}
+#| label: lambda_80
+
+lambda_fix <- 80
+source("scripts / models / mids / penalisation / glmm_lasso.R")
+
+```
+
+```{r}
+#| label: lambda_100
+
+lambda_fix <- 100
+source("scripts / models / mids / penalisation / glmm_lasso.R")
+
+```
+
+```{r}
+#| label: lambda_120
+
+lambda_fix <- 120
+source("scripts / models / mids / penalisation / glmm_lasso.R")
+
+```
+
+```{r}
+#| label: lambda_150
+
+lambda_fix <- 150
+source("scripts / models / mids / penalisation / glmm_lasso.R")
+
+```
+
+```{r}
+#| label: lambda_200
+
+lambda_fix <- 200
+source("scripts / models / mids / penalisation / glmm_lasso.R")
+
+```
+
+```{r}
+#| label: lambda_300
+
+lambda_fix <- 300
+source("scripts / models / mids / penalisation / glmm_lasso.R")
+
+```

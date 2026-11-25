@@ -10,9 +10,9 @@ library(rsample)
 
 seed <- 63
 
-df_base <- readRDS("donnees/mimic_iv/derived/bc_candida.rds")
+# df_base <- readRDS("donnees/mimic_iv/derived/bc_candida.rds")
 
-imp <- readRDS("donnees/mimic_iv/derived/bc_candida_imp.rds")
+# imp <- readRDS("donnees/mimic_iv/derived/bc_candida_imp.rds")
 
 m <- imp$m
 
@@ -81,4 +81,4 @@ freq_selection <- boot_long |>
   mutate(freq = n / nrow(boot_long)) |>
   arrange(desc(freq))
 
-freq_selection
+# freq_selection

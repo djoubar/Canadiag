@@ -7,54 +7,43 @@
 library(tidyverse)
 library(mice)
 library(miceadds)
-library(JointAI)
-library(VIM)
-library(lme4)
-library(splines)
-library(reshape2)
-library(RColorBrewer)
 
 # if (!exists("df_base")) {
-source("scripts/_setup.R")
+source("scripts/df/_setup.R")
 # }
 
-# penser à supprimer le décès
-df_imp <- df_base
-
-# df_imp <- df_base |>
-#   select(
-#     -c(
-#       date_adm_hospit,
-#       date_adm_rea,
-#       date_hemoc,
-#       date_deces,
-#       deces_rea,
-#       demo_centre,
-#       # demo_uf,
-#       date_sortie_rea,
-#       # date_candidemie,
-#       adm_choc,
-#       all_of(starts_with("adm_sofa")),
-#       all_of(starts_with("hc_sofa")),
-#       adm_leuco_min,
-#       adm_lactates_moy,
-#       adm_lactates_max,
-#       adm_neutro_min,
-#       adm_lympho_min,
-#       adm_diurese_tot,
-#       hc_diurese_tot,
-#       hc_leuco_min,
-#       hc_neutro_min,
-#       hc_lympho_min,
-#       adm_pfio2_min,
-#       hc_choc,
-#       hc_pfio2_min,
-#       hc_lactates_max,
-#       hc_glucanes_max,
-#       hc_mannanes_max,
-#       hospit_lymphopenie_duree
-#     )
-#   )
+df_imp <- df_base |>
+  select(
+    -c(
+      all_of(starts_with("date")),
+      deces_rea,
+      # demo_centre,
+      # demo_uf,
+      date_sortie_rea,
+      # date_candidemie,
+      adm_choc,
+      all_of(starts_with("adm_sofa")),
+      all_of(starts_with("hc_sofa")),
+      adm_leuco_min,
+      adm_lactates_moy,
+      adm_lactates_max,
+      adm_neutro_min,
+      adm_lympho_min,
+      adm_diurese_tot,
+      hc_diurese_tot,
+      hc_leuco_min,
+      hc_neutro_min,
+      hc_lympho_min,
+      adm_pfio2_min,
+      hc_choc,
+      hc_pfio2_min,
+      hc_lactates_max,
+      hc_glucanes_max,
+      hc_mannanes_max,
+      hospit_lymphopenie_duree
+    )
+  ) |>
+  filter(demo_centre == "ICP")
 
 # ==============================================================================
 # Visualisation des données manquantes
@@ -80,10 +69,11 @@ pred[, "groupehc"] <- 0
 
 imp <- mice(
   df_imp,
-  m = 1,
+  m = 5,
   defaultMethod = c("2l.pmm", "2l.bin"),
   predictorMatrix = pred,
-  maxit = 1
+  maxit = 10,
+  autoscale = TRUE
 )
 plot(imp)
 densityplot(imp)
@@ -92,7 +82,7 @@ densityplot(imp)
 # Sauvegarde
 # ==============================================================================
 
-saveRDS(imp, file = "donnees/df_impute_ml_toutes_variables.rds")
+saveRDS(imp, file = "donnees/df_impute_icp.rds")
 
 # ==============================================================================
 # A tester 1
