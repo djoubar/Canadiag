@@ -8,13 +8,15 @@ library(tidyverse)
 library(pROC)
 library(yardstick)
 
-dataset_reference <- readRDS("")
-model <- readRDS("")
-truth_vector <- dataset_reference$df_roc <- data.frame(
-  truth = as.factor(truth_vector),
-  prediction = predict(model, dataset_reference, type = "response")
+dataset_reference <- readRDS("donnees/df_clean.rds")
+model <- readRDS("model_score.rds")
+.truth_vector <- dataset_reference$resultat_candida_def
+
+df_roc <- data.frame(
+  truth = as.factor(.truth_vector),
+  prediction = plogis(model$linear_predictor(dataset_reference))
 ) |>
-  mutate(prediction_class = as.factor(ifelse(prediction >= 0.5, "1", "0")))
+  mutate(prediction_class = as.factor(ifelse(prediction >= 0.1, "Positive", "Négative")))
 
 # ------------------
 # Figure

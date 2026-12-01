@@ -43,7 +43,21 @@ df_imp <- df_base |>
       hospit_lymphopenie_duree
     )
   ) |>
-  filter(demo_centre == "ICP")
+  # filter(demo_centre == "ICP") |>
+  droplevels() |>
+  select(where(\(x) n_distinct(x, na.rm = TRUE) > 1)) |>
+  mutate(
+    demo_atcd_diabete = ifelse(
+      is.na(demo_atcd_diabete),
+      "Non",
+      demo_atcd_diabete
+    ),
+    demo_atcd_tumeur = ifelse(
+      is.na(demo_atcd_tumeur),
+      "Non",
+      demo_atcd_tumeur
+    )
+  )
 
 # ==============================================================================
 # Visualisation des données manquantes
@@ -59,6 +73,7 @@ df_imp <- df_base |>
 ini <- mice(df_imp, maxit = 0)
 pred <- quickpred(df_imp)
 rowSums(pred)
+pred["iep", ] <- 0
 pred[, "iep"] <- -2
 # pred[, "id_hemoc"] <- 0
 pred[, "groupehc"] <- 0
@@ -72,7 +87,7 @@ imp <- mice(
   m = 5,
   defaultMethod = c("2l.pmm", "2l.bin"),
   predictorMatrix = pred,
-  maxit = 10,
+  maxit = 20,
   autoscale = TRUE
 )
 plot(imp)
@@ -82,7 +97,7 @@ densityplot(imp)
 # Sauvegarde
 # ==============================================================================
 
-saveRDS(imp, file = "donnees/df_impute_icp.rds")
+saveRDS(imp, file = "donnees/df_impute.rds")
 
 # ==============================================================================
 # A tester 1

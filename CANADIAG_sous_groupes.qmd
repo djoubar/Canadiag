@@ -105,7 +105,7 @@ rubin$fmi # fraction d'information manquante
 rubin$r # augmentation relative de variance due à la non-réponse
 ```
 
-<!-- 
+
 ```{r}
 #| label: SLG
 #| lightbox: true
@@ -178,4 +178,4 @@ round(auc_pool, 3)
 # Diagnostics utiles
 rubin$fmi # fraction d'information manquante
 rubin$r # augmentation relative de variance due à la non-réponse
-``` -->
+```

@@ -10,16 +10,16 @@ library(rsample)
 
 seed <- 63
 
-# df_base <- readRDS("donnees/mimic_iv/derived/bc_candida.rds")
+df_base <- readRDS("donnees/df_clean.rds")
 
-# imp <- readRDS("donnees/mimic_iv/derived/bc_candida_imp.rds")
+imp <- readRDS("donnees/df_impute_icp.rds")
 
 m <- imp$m
 
 # -------------------------------------------------------------------------------------------------
 # 1/ Bootstrapper 200 échantillons sur "m" jeux
 # -------------------------------------------------------------------------------------------------
-n_boot <- 200
+n_boot <- 10
 
 boot_un_jeu <- function(df, n_boot, seed) {
   set.seed(seed)
@@ -52,8 +52,8 @@ message(sprintf(
 # -------------------------------------------------------------------------------------------------
 # 2/ Sélection ascendante stepwise (AIC) sur chaque échantillon bootstrap
 # -------------------------------------------------------------------------------------------------
-outcome <- "candida"
-candidats <- c("surgery", "surgery_abdo", "transfusion", "creat_max", "eer")
+outcome <- "resultat_candida_def"
+candidats <- setdiff(names(imp$data), c("resultat_candida_def", "iep"))
 
 stepwise_un_echantillon <- function(split) {
   d <- analysis(split)
@@ -81,4 +81,5 @@ freq_selection <- boot_long |>
   mutate(freq = n / nrow(boot_long)) |>
   arrange(desc(freq))
 
+saveRDS(freq_selection, "freq_selection.rds")
 # freq_selection
