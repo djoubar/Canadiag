@@ -7,12 +7,17 @@
 library(tidyverse)
 library(mice)
 library(rsample)
+library(future)
+library(furrr)
+
+# # Parallélisation : un worker par cœur disponible (moins un pour garder la main)
+# n_workers <- max(1, parallelly::availableCores() - 1)
+# plan(multisession, workers = n_workers)
 
 seed <- 63
 
-df_base <- readRDS("donnees/mimic_iv/derived/bc_candida.rds")
-
-imp <- readRDS("donnees/mimic_iv/derived/bc_candida_imp.rds")
+imp <- readRDS("donnees/df_impute_icp.rds")
+df_base <- complete(imp, 1)
 
 m <- imp$m
 
@@ -33,7 +38,11 @@ boot_un_jeu <- function(df, n_boot, seed) {
 boot_mids <- tibble(.imp = seq_len(imp$m)) |>
   mutate(
     data = map(.imp, \(i) complete(imp, action = i)),
-    boot = map(data, \(d) boot_un_jeu(d, n_boot = n_boot, seed = seed))
+    boot = future_map(
+      data,
+      \(d) boot_un_jeu(d, n_boot = n_boot, seed = seed),
+      .options = furrr_options(seed = NULL, packages = "rsample")
+    )
   ) |>
   select(-data)
 
@@ -71,7 +80,18 @@ stepwise_un_echantillon <- function(split) {
 }
 
 boot_long <- boot_long |>
-  mutate(vars_retenues = map(splits, stepwise_un_echantillon))
+  mutate(
+    vars_retenues = future_map(
+      splits,
+      stepwise_un_echantillon,
+      .options = furrr_options(
+        seed = NULL,
+        packages = "rsample",
+        globals = c("outcome", "candidats")
+      ),
+      .progress = TRUE
+    )
+  )
 
 # Fréquence de sélection de chaque variable sur les m * n_boot échantillons
 freq_selection <- boot_long |>
@@ -82,3 +102,6 @@ freq_selection <- boot_long |>
   arrange(desc(freq))
 
 freq_selection
+
+# Retour au mode séquentiel (libère les workers)
+# plan(sequential)

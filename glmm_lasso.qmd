@@ -1,0 +1,65 @@
+---
+title: "Sélection de variables"
+author:
+  name: "BAERT Julien"
+  email: julien1.baert@chu-lille.fr
+  affiliation: CHU de Lille
+date: last-modified
+execute:
+  cache: true
+  freeze: auto
+  message: false
+  warning: false
+  echo: false
+  editor: source
+lang: fr
+---
+
+```{r}
+#| label: tbl-1
+#| lightbox: true
+
+num <- 1
+lambda <- 100
+source("scripts/julien/models/dataframe/penalisation/glmm_lasso.R")
+```
+
+```{r}
+#| label: tbl-2
+#| lightbox: true
+
+num <- 2
+lambda <- 100
+source("scripts/julien/models/dataframe/penalisation/glmm_lasso.R")
+
+```
+
+```{r}
+#| label: tbl-3
+#| lightbox: true
+
+num <- 3
+lambda <- 100
+source("scripts/julien/models/dataframe/penalisation/glmm_lasso.R")
+
+```
+
+```{r}
+#| label: tbl-4
+#| lightbox: true
+
+num <- 4
+lambda <- 100
+source("scripts/julien/models/dataframe/penalisation/glmm_lasso.R")
+
+```
+
+```{r}
+#| label: tbl-5
+#| lightbox: true
+
+num <- 5
+lambda <- 100
+source("scripts/julien/models/dataframe/penalisation/glmm_lasso.R")
+
+```

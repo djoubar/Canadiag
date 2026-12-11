@@ -57,7 +57,7 @@ love.plot(
   stats = "mean.diffs",
   abs = TRUE,
   binary = "std",
-  thresholds = c(m = 0.1),
+  thresholds = c(m = 0.1), 
   var.order = "unadjusted",
   sample.names = c("Avant appariement", "Après appariement"),
   stars = "raw"
