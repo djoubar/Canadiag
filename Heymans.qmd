@@ -9,19 +9,29 @@ execute:
   # cache: true
   # freeze: auto
   message: false
-  warning: false
   echo: false
   editor: source
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    code-fold: true
+    code-summary: "Afficher le code"
+    embed-resources: true
+    df-print: kable
 lang: fr
 ---
 
 ```{r}
 #| label: tbl-medical
 #| tbl-cap: "Fréquence de sélection des variables - Réa Médicale"
-#| lightbox: true
+
+imp <- readRDS("donnees/df_impute_slg.rds")
 
 source("scripts/julien/Heymans.R")
 
+freq_selection |>
+  as_gt()
 ```
 
 
@@ -30,6 +40,10 @@ source("scripts/julien/Heymans.R")
 #| tbl-cap: "Fréquence de sélection des variables - Réa Médicale"
 #| lightbox: true
 
+imp <- readRDS("donnees/df_impute_icp.rds")
+
 source("scripts/julien/Heymans.R")
 
+freq_selection |>
+  as_gt()
 ```

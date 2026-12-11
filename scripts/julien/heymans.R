@@ -16,15 +16,21 @@ library(furrr)
 
 seed <- 63
 
+<<<<<<< HEAD
 imp <- readRDS("donnees/df_impute_icp.rds")
 df_base <- complete(imp, 1)
+=======
+df_base <- readRDS("donnees/df_clean.rds")
+
+imp <- readRDS("donnees/df_impute_icp.rds")
+>>>>>>> 0d9bcc6588f1111f9d520b0099d851e59b1b7024
 
 m <- imp$m
 
 # -------------------------------------------------------------------------------------------------
 # 1/ Bootstrapper 200 échantillons sur "m" jeux
 # -------------------------------------------------------------------------------------------------
-n_boot <- 200
+n_boot <- 10
 
 boot_un_jeu <- function(df, n_boot, seed) {
   set.seed(seed)
@@ -61,8 +67,8 @@ message(sprintf(
 # -------------------------------------------------------------------------------------------------
 # 2/ Sélection ascendante stepwise (AIC) sur chaque échantillon bootstrap
 # -------------------------------------------------------------------------------------------------
-outcome <- "candida"
-candidats <- c("surgery", "surgery_abdo", "transfusion", "creat_max", "eer")
+outcome <- "resultat_candida_def"
+candidats <- setdiff(names(imp$data), c("resultat_candida_def", "iep"))
 
 stepwise_un_echantillon <- function(split) {
   d <- analysis(split)
@@ -101,7 +107,12 @@ freq_selection <- boot_long |>
   mutate(freq = n / nrow(boot_long)) |>
   arrange(desc(freq))
 
+<<<<<<< HEAD
 freq_selection
 
 # Retour au mode séquentiel (libère les workers)
 # plan(sequential)
+=======
+saveRDS(freq_selection, "freq_selection.rds")
+# freq_selection
+>>>>>>> 0d9bcc6588f1111f9d520b0099d851e59b1b7024

@@ -1,0 +1,181 @@
+---
+title: "Canadiag - Sous groupes"
+date: today
+lang: fr
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    code-fold: true
+    code-summary: "Afficher le code"
+    embed-resources: true
+    df-print: kable
+execute:
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: ICP
+#| lightbox: true
+
+library(mice)
+library(tidyverse)
+library(pROC)
+
+df_impute_icp <- readRDS("donnees/df_impute.rds")
+
+# 1. Fonction de calcul du score (identique à votre formule)
+calc_score <- function(d) {
+  d |>
+    mutate(
+      s = -4.99 +
+        0.80 * (hc_vi_cat == "Oui") +
+        0.88 * (hc_transfu == "Oui") +
+        0.56 * (hc_dialyse == "Oui") +
+        0.009 * hospit_ctc_duree +
+        0.009 * adm_igs2 +
+        0.62 * (hc_vvc == "Oui") +
+        0.019 * hospit_cgr +
+        0.35 * (hospit_chirurgie_abdominale == "Oui"),
+      proba = plogis(s)
+    )
+}
+
+# 2. Application à chacun des m jeux imputés (format long, sans les données d'origine)
+pred_long <- complete(df_impute_icp, action = "long", include = FALSE) |>
+  calc_score()
+
+# 3. Combinaison par patient (iep) sur les m imputations
+pred_pool <- pred_long |>
+  group_by(iep) |>
+  summarise(
+    s_moy = mean(s),
+    proba_moy = mean(proba), # moyenne des probabilités
+    proba_lp = plogis(s_moy), # moyenne sur l'échelle logit, puis transformation
+    proba_sd = sd(proba), # variabilité entre imputations
+    .groups = "drop"
+  ) |>
+  arrange(iep) # remet les lignes dans l'ordre des données d'origine
+
+pred_score <- pred_pool$proba_lp
+
+# 1. AUC + variance DeLong pour chaque imputation
+auc_imp <- pred_long |>
+  group_by(.imp) |>
+  group_modify(
+    ~ {
+      r <- roc(
+        .x$resultat_candida_def,
+        .x$proba,
+        levels = c(0, 1),
+        direction = "<",
+        quiet = TRUE
+      )
+      tibble(
+        auc = as.numeric(auc(r)),
+        var_auc = var(r, method = "delong")
+      )
+    }
+  ) |>
+  ungroup() |>
+  # 2. Passage sur l'échelle logit (méthode delta)
+  mutate(
+    logit_auc = qlogis(auc),
+    var_logit = var_auc / (auc * (1 - auc))^2
+  )
+
+# 3. Règles de Rubin
+n <- n_distinct(pred_long$.id)
+rubin <- pool.scalar(Q = auc_imp$logit_auc, U = auc_imp$var_logit, n = n, k = 1)
+
+# 4. Retour à l'échelle de l'AUC
+se_tot <- sqrt(rubin$t)
+q <- qt(0.975, df = rubin$df)
+
+auc_pool <- c(
+  AUC = plogis(rubin$qbar),
+  IC_inf = plogis(rubin$qbar - q * se_tot),
+  IC_sup = plogis(rubin$qbar + q * se_tot)
+)
+round(auc_pool, 3)
+
+# Diagnostics utiles
+rubin$fmi # fraction d'information manquante
+rubin$r # augmentation relative de variance due à la non-réponse
+```
+
+
+```{r}
+#| label: SLG
+#| lightbox: true
+
+library(mice)
+library(dplyr)
+library(pROC)
+
+df_impute_slg <- readRDS("donnees/df_impute_slg.rds")
+
+
+# 2. Application à chacun des m jeux imputés (format long, sans les données d'origine)
+pred_long <- complete(df_impute_slg, action = "long", include = FALSE) |>
+  calc_score()
+
+# 3. Combinaison par patient (iep) sur les m imputations
+pred_pool <- pred_long |>
+  group_by(iep) |>
+  summarise(
+    s_moy = mean(s),
+    proba_moy = mean(proba), # moyenne des probabilités
+    proba_lp = plogis(s_moy), # moyenne sur l'échelle logit, puis transformation
+    proba_sd = sd(proba), # variabilité entre imputations
+    .groups = "drop"
+  ) |>
+  arrange(iep) # remet les lignes dans l'ordre des données d'origine
+
+pred_score <- pred_pool$proba_lp
+
+# 1. AUC + variance DeLong pour chaque imputation
+auc_imp <- pred_long |>
+  group_by(.imp) |>
+  group_modify(
+    ~ {
+      r <- roc(
+        .x$resultat_candida_def,
+        .x$proba,
+        levels = c(0, 1),
+        direction = "<",
+        quiet = TRUE
+      )
+      tibble(
+        auc = as.numeric(auc(r)),
+        var_auc = var(r, method = "delong")
+      )
+    }
+  ) |>
+  ungroup() |>
+  # 2. Passage sur l'échelle logit (méthode delta)
+  mutate(
+    logit_auc = qlogis(auc),
+    var_logit = var_auc / (auc * (1 - auc))^2
+  )
+
+# 3. Règles de Rubin
+n <- n_distinct(pred_long$.id)
+rubin <- pool.scalar(Q = auc_imp$logit_auc, U = auc_imp$var_logit, n = n, k = 1)
+
+# 4. Retour à l'échelle de l'AUC
+se_tot <- sqrt(rubin$t)
+q <- qt(0.975, df = rubin$df)
+
+auc_pool <- c(
+  AUC = plogis(rubin$qbar),
+  IC_inf = plogis(rubin$qbar - q * se_tot),
+  IC_sup = plogis(rubin$qbar + q * se_tot)
+)
+round(auc_pool, 3)
+
+# Diagnostics utiles
+rubin$fmi # fraction d'information manquante
+rubin$r # augmentation relative de variance due à la non-réponse
+```
